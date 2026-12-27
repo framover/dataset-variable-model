@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vocabulary of data types",
+  "description": "Says what the values of a type hold, whatever file they come from.",
+  "type": "object",
+  "required": ["formatVersion", "types"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": {"const": "1"},
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stands before the names of these types elsewhere: neuro.Position. Only the core has none."
+    },
+    "description": {"type": "string"},
+    "quantities": {
+      "type": "array",
+      "description": "What is measured, with the units it may have. Adds to the quantities of other vocabularies.",
+      "items": {
+        "type": "object",
+        "required": ["name", "units"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "units": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        }
+      }
+    },
+    "types": {"type": "array", "items": {"$ref": "#/definitions/type"}}
+  },
+  "definitions": {
+    "type": {
+      "type": "object",
+      "required": ["name", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
+        "description": {"type": "string"},
+        "parent": {
+          "type": "string",
+          "description": "Full name of the type that this one is a kind of. All that the parent says holds here too."
+        },
+        "form": {
+          "enum": ["table", "array"],
+          "description": "table: rows with named columns. array: numbers in one or more dimensions. Without a form nothing is checked."
+        },
+        "index": {"$ref": "#/definitions/column", "description": "table: what the rows are ordered by. A reader may give it as a column of this name."},
+        "columns": {
+          "type": "array",
+          "items": {"$ref": "#/definitions/column"},
+          "description": "table: columns with a meaning of their own. A value may have more."
+        },
+        "otherColumns": {"$ref": "#/definitions/values", "description": "table: what every column not in columns holds."},
+        "dimensions": {
+          "type": "array",
+          "items": {"type": "string"},
+          "minItems": 1,
+          "description": "array: what each dimension runs over, in order."
+        },
+        "values": {"$ref": "#/definitions/values", "description": "array: what the numbers are."}
+      },
+      "allOf": [
+        {"if": {"required": ["values"]}, "then": {"required": ["form"], "properties": {"form": {"const": "array"}}}},
+        {"if": {"required": ["dimensions"]}, "then": {"required": ["form"], "properties": {"form": {"const": "array"}}}},
+        {"if": {"required": ["index"]}, "then": {"required": ["form"], "properties": {"form": {"const": "table"}}}},
+        {"if": {"required": ["columns"]}, "then": {"required": ["form"], "properties": {"form": {"const": "table"}}}},
+        {"if": {"required": ["otherColumns"]}, "then": {"required": ["form"], "properties": {"form": {"const": "table"}}}}
+      ]
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {"type": "string"},
+        "kind": {"$ref": "#/definitions/kind"},
+        "quantity": {"type": "string", "description": "Name of a quantity. The value must then have one of its units."}
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "kind": {"$ref": "#/definitions/kind"},
+        "quantity": {"type": "string"},
+        "unit": {"type": "string", "description": "Set when every value of the type has this unit, such as s for time."},
+        "optional": {"type": "boolean", "default": false}
+      }
+    },
+    "kind": {
+      "enum": ["number", "numbers", "string", "boolean"],
+      "description": "numbers: each row holds a list of numbers, such as the spike times of a unit."
+    }
+  }
+}

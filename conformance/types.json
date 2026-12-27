@@ -1,0 +1,246 @@
+{
+  "formatVersion": "1",
+  "description": "What a table becomes when it is loaded as a variable, or the code of the error. index is what the reader orders the rows by, and is left out when it gives none. A column without a name is known by its number from 0. The core vocabulary is known besides this one.",
+  "vocabulary": {
+    "formatVersion": "1",
+    "namespace": "case",
+    "quantities": [{"name": "weight", "units": ["g", "kg"]}],
+    "types": [
+      {
+        "name": "Position",
+        "description": "Place over time",
+        "parent": "TimeSeries",
+        "form": "table",
+        "columns": [
+          {"name": "x", "kind": "number", "quantity": "length"},
+          {"name": "y", "kind": "number", "quantity": "length"},
+          {"name": "z", "kind": "number", "quantity": "length", "optional": true}
+        ]
+      },
+      {
+        "name": "Angles",
+        "description": "Angles over time",
+        "parent": "TimeSeries",
+        "form": "table",
+        "otherColumns": {"kind": "number", "quantity": "angle"}
+      },
+      {
+        "name": "Weights",
+        "description": "Weights, one row each",
+        "parent": "Table",
+        "form": "table",
+        "columns": [{"name": "weight", "kind": "number", "quantity": "weight"}]
+      },
+      {"name": "Loose", "description": "A type without a form, which checks nothing"},
+      {
+        "name": "Orphan",
+        "description": "A type whose parent is in no vocabulary",
+        "parent": "case.Missing",
+        "form": "table"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "columns get names and units",
+      "variable": {"dataType": "case.Position", "unit": "cm", "columns": [{"name": "x", "from": 0}, {"name": "y", "from": 1}]},
+      "table": {"index": {"name": "time", "values": [0, 0.5]}, "columns": [{"values": [1, 2]}, {"values": [3, 4]}]},
+      "expected": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "cm", "values": [1, 2]}, {"name": "y", "unit": "cm", "values": [3, 4]}]
+      }
+    },
+    {
+      "name": "a column has a unit of its own",
+      "variable": {
+        "dataType": "case.Position",
+        "unit": "cm",
+        "columns": [{"name": "x", "from": 0}, {"name": "y", "from": 1}, {"name": "angle", "from": 2, "unit": "deg"}]
+      },
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"values": [1, 2]}, {"values": [3, 4]}, {"values": [5, 6]}]
+      },
+      "expected": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [
+          {"name": "x", "unit": "cm", "values": [1, 2]},
+          {"name": "y", "unit": "cm", "values": [3, 4]},
+          {"name": "angle", "unit": "deg", "values": [5, 6]}
+        ]
+      }
+    },
+    {
+      "name": "the unit of the file is used",
+      "variable": {"dataType": "case.Position"},
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      },
+      "expected": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      }
+    },
+    {
+      "name": "the unit of the file is not contradicted",
+      "variable": {"dataType": "case.Position", "unit": "cm"},
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "a quantity needs a unit",
+      "variable": {"dataType": "case.Position"},
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "a unit is one of its quantity",
+      "variable": {"dataType": "case.Position"},
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "s", "values": [1, 2]}, {"name": "y", "unit": "s", "values": [3, 4]}]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "a needed column is missing",
+      "variable": {"dataType": "case.Position"},
+      "table": {"index": {"name": "time", "values": [0, 0.5]}, "columns": [{"name": "x", "unit": "m", "values": [1, 2]}]},
+      "error": "type-mismatch"
+    },
+    {
+      "name": "a column of the variable is not in the file",
+      "variable": {"dataType": "Table", "columns": [{"name": "z"}]},
+      "table": {"columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]},
+      "error": "type-mismatch"
+    },
+    {
+      "name": "a number does not find a column with a name",
+      "variable": {"dataType": "Table", "columns": [{"name": "z", "from": 0}]},
+      "table": {"columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]},
+      "error": "type-mismatch"
+    },
+    {
+      "name": "two columns get one name",
+      "variable": {"dataType": "Table", "columns": [{"name": "y", "from": "x"}]},
+      "table": {"columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]},
+      "error": "type-mismatch"
+    },
+    {
+      "name": "other columns are checked too",
+      "variable": {"dataType": "case.Angles"},
+      "table": {
+        "index": {"name": "time", "values": [0, 0.5]},
+        "columns": [{"name": "left", "unit": "rad", "values": [1, 2]}, {"name": "right", "unit": "m", "values": [1, 2]}]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "time in another unit is refused",
+      "variable": {"dataType": "TimeSeries"},
+      "table": {
+        "index": {"name": "time", "unit": "ms", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "time in the unit of the type is accepted",
+      "variable": {"dataType": "TimeSeries"},
+      "table": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      },
+      "expected": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      }
+    },
+    {
+      "name": "a time column orders the rows",
+      "variable": {"dataType": "case.Position", "unit": "m"},
+      "table": {
+        "columns": [{"name": "time", "values": [0, 0.5]}, {"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]
+      },
+      "expected": {
+        "index": {"name": "time", "unit": "s", "values": [0, 0.5]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      }
+    },
+    {
+      "name": "a time column is renamed",
+      "variable": {"dataType": "Events", "columns": [{"name": "time", "from": "t"}]},
+      "table": {"columns": [{"name": "t", "values": [0, 0.5]}, {"name": "x", "values": [1, 2]}]},
+      "expected": {"index": {"name": "time", "unit": "s", "values": [0, 0.5]}, "columns": [{"name": "x", "values": [1, 2]}]}
+    },
+    {
+      "name": "a time column in another unit is refused",
+      "variable": {"dataType": "TimeSeries", "columns": [{"name": "time", "unit": "ms"}]},
+      "table": {
+        "columns": [
+          {"name": "time", "values": [0, 0.5]},
+          {"name": "x", "unit": "m", "values": [1, 2]},
+          {"name": "y", "unit": "m", "values": [3, 4]}
+        ]
+      },
+      "error": "unit-mismatch"
+    },
+    {
+      "name": "a time series needs time",
+      "variable": {"dataType": "TimeSeries"},
+      "table": {"columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]},
+      "error": "type-mismatch"
+    },
+    {
+      "name": "rows ordered by something else are no time series",
+      "variable": {"dataType": "TimeSeries"},
+      "table": {
+        "index": {"name": "id", "values": [7, 8]},
+        "columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]
+      },
+      "error": "type-mismatch"
+    },
+    {
+      "name": "the unit of the variable is not that of the ids",
+      "variable": {"dataType": "case.Weights", "unit": "g"},
+      "table": {"index": {"name": "id", "values": [7, 8]}, "columns": [{"name": "weight", "values": [1, 2]}]},
+      "expected": {"index": {"name": "id", "values": [7, 8]}, "columns": [{"name": "weight", "unit": "g", "values": [1, 2]}]}
+    },
+    {
+      "name": "a type fixes the unit of its columns",
+      "variable": {"dataType": "Intervals"},
+      "table": {"columns": [{"name": "start_time", "values": [0, 1]}, {"name": "stop_time", "values": [1, 2]}]},
+      "expected": {
+        "columns": [
+          {"name": "start_time", "unit": "s", "values": [0, 1]},
+          {"name": "stop_time", "unit": "s", "values": [1, 2]}
+        ]
+      }
+    },
+    {
+      "name": "a type without a form checks nothing",
+      "variable": {"dataType": "case.Loose"},
+      "table": {"columns": [{"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]},
+      "expected": {"columns": [{"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]}
+    },
+    {
+      "name": "a type that no vocabulary has is not checked",
+      "variable": {"dataType": "case.Unknown"},
+      "table": {"columns": [{"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]},
+      "expected": {"columns": [{"name": "x", "values": [1, 2]}, {"name": "y", "values": [3, 4]}]}
+    },
+    {
+      "name": "a parent that no vocabulary has is an error",
+      "variable": {"dataType": "case.Orphan"},
+      "table": {"columns": [{"name": "x", "unit": "m", "values": [1, 2]}, {"name": "y", "unit": "m", "values": [3, 4]}]},
+      "error": "unknown-data-type"
+    }
+  ]
+}

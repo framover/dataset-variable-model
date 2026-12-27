@@ -1,0 +1,23 @@
+{
+  "formatVersion": "1",
+  "description": "Documents that the schemas accept or refuse. schema names a file in schema/ without .schema.json.",
+  "cases": [
+    {"name": "a type can be a name and a description", "schema": "types", "valid": true, "document": {"formatVersion": "1", "types": [{"name": "Loose", "description": "Anything"}]}},
+    {"name": "a type with columns is a table", "schema": "types", "valid": true, "document": {"formatVersion": "1", "namespace": "lab", "types": [{"name": "Place", "description": "Place", "form": "table", "columns": [{"name": "x", "quantity": "length"}]}]}},
+    {"name": "columns need a form", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Place", "description": "Place", "columns": [{"name": "x"}]}]}},
+    {"name": "an array has no columns", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Place", "description": "Place", "form": "array", "columns": [{"name": "x"}]}]}},
+    {"name": "a table has no dimensions", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Image", "description": "Image", "form": "table", "dimensions": ["y", "x"]}]}},
+    {"name": "the values of an array need a form", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Image", "description": "Image", "values": {"quantity": "length"}}]}},
+    {"name": "a type needs a description", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Loose"}]}},
+    {"name": "a quantity needs units", "schema": "types", "valid": false, "document": {"formatVersion": "1", "quantities": [{"name": "weight", "units": []}], "types": []}},
+    {"name": "an unknown field is refused", "schema": "types", "valid": false, "document": {"formatVersion": "1", "types": [{"name": "Loose", "description": "Anything", "colour": "red"}]}},
+    {"name": "a variable names a file pattern", "schema": "variables", "valid": true, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "dataType": "neuro.Position", "file": {"pattern": "nwb"}, "adapter": "nwb", "pathInFile": "/position", "columns": [{"name": "x", "from": 0, "unit": "m"}, {"name": "y", "from": "Y"}]}]}},
+    {"name": "a variable has a file name", "schema": "variables", "valid": true, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "dataLocation": null, "file": {"subfolder": "traces", "name": "{session_id}.npy"}, "unit": "V"}]}},
+    {"name": "a variable has alternatives", "schema": "variables", "valid": true, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "axona"}, "alternatives": [{"file": {"pattern": "neuralynx"}, "unit": "px"}]}]}},
+    {"name": "a variable needs a file", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session"}]}},
+    {"name": "a subfolder alone finds no file", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "traces"}}]}},
+    {"name": "a pattern stands alone", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"pattern": "raw", "name": "a.npy"}}]}},
+    {"name": "an alternative has no type of its own", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "a"}, "alternatives": [{"file": {"pattern": "b"}, "dataType": "Table"}]}]}},
+    {"name": "a column number is whole", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "a"}, "columns": [{"name": "x", "from": 0.5}]}]}}
+  ]
+}

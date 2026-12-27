@@ -1,0 +1,44 @@
+{
+  "formatVersion": "1",
+  "description": "Types that belong to no field of science",
+  "quantities": [
+    {"name": "time", "units": ["s", "ms", "min"]},
+    {"name": "length", "units": ["m", "cm", "mm", "um", "px"]},
+    {"name": "speed", "units": ["m/s", "cm/s", "px/s"]},
+    {"name": "angle", "units": ["rad", "deg"]},
+    {"name": "angular speed", "units": ["rad/s", "deg/s"]},
+    {"name": "frequency", "units": ["Hz", "kHz"]},
+    {"name": "current", "units": ["A", "nA", "pA"]},
+    {"name": "voltage", "units": ["V", "mV", "uV"]}
+  ],
+  "types": [
+    {"name": "Array", "description": "Numbers in one or more dimensions", "form": "array"},
+    {"name": "Table", "description": "Rows with named columns", "form": "table"},
+    {"name": "Mapping", "description": "Named values, possibly nested"},
+    {"name": "Text", "description": "A string"},
+    {
+      "name": "TimeSeries",
+      "description": "Numbers sampled over time, one row per sample",
+      "parent": "Table",
+      "form": "table",
+      "index": {"name": "time", "kind": "number", "quantity": "time", "unit": "s"}
+    },
+    {
+      "name": "Events",
+      "description": "Points in time, one row per event",
+      "parent": "Table",
+      "form": "table",
+      "index": {"name": "time", "kind": "number", "quantity": "time", "unit": "s"}
+    },
+    {
+      "name": "Intervals",
+      "description": "Stretches of time, one row per stretch",
+      "parent": "Table",
+      "form": "table",
+      "columns": [
+        {"name": "start_time", "kind": "number", "quantity": "time", "unit": "s"},
+        {"name": "stop_time", "kind": "number", "quantity": "time", "unit": "s"}
+      ]
+    }
+  ]
+}
