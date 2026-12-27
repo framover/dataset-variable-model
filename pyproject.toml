@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dataset-variable-model"
+version = "0.1.0.dev0"
+description = "The schemas, core types and test cases of the Dataset Variable Model"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.optional-dependencies]
+test = ["pytest>=8", "jsonschema>=4.17"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["python/dataset_variable_model"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schema" = "dataset_variable_model/schema"
+"vocabularies" = "dataset_variable_model/vocabularies"
+"conformance" = "dataset_variable_model/conformance"

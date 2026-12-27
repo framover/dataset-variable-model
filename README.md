@@ -36,6 +36,25 @@ entities a dataset has and where their files are. This specification adds:
 
 There is no reader here yet.
 
+## Use the files in a reader
+
+```sh
+pip install "dataset-variable-model @ git+https://github.com/framover/dataset-variable-model"
+```
+
+```python
+from dataset_variable_model import FOLDER
+
+core = FOLDER / "vocabularies" / "core.json"
+```
+
+In MATLAB, clone this repository:
+
+```matlab
+addpath("path/to/dataset-variable-model/matlab")
+core = fullfile(dvm.folder(), "vocabularies", "core.json");
+```
+
 ## Status
 
 A draft. The format was made from the variables of five published neuroscience datasets, and may change in any way before a
@@ -46,9 +65,11 @@ It does not replace NWB, BIDS or other data standards: it describes files as the
 ## Check
 
 ```sh
-pip install pytest jsonschema
+pip install -e ".[test]"
 pytest tests
 ```
+
+`tests/SpecificationTest.m` checks the schemas with the MATLAB validator of DSM, which CI runs too.
 
 ## License
 
