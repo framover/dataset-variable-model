@@ -48,6 +48,9 @@ from dataset_variable_model import FOLDER
 core = FOLDER / "vocabularies" / "core.json"
 ```
 
+Pin a commit by adding `@<commit>`. Each commit has a version of its own, so pip replaces the files when the pin moves. The
+version comes from Git, so install from a clone or a Git address, not from a downloaded ZIP file.
+
 In MATLAB, clone this repository:
 
 ```matlab

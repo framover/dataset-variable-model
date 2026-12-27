@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the version comes from the history
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -22,9 +24,11 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python - <<'EOF'
+          from importlib.metadata import version
           from dataset_variable_model import FOLDER
+          assert "+g" in version("dataset-variable-model"), "no version of its own for each commit"
           assert "site-packages" in str(FOLDER)
-          for name in ("schema/types.schema.json", "vocabularies/core.json", "conformance/types.json"):
+          for name in ("schema/types.schema.json", "vocabularies/core.json", "conformance/paths.json"):
               assert (FOLDER / name).is_file(), name
           EOF
 

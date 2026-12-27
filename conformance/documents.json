@@ -18,6 +18,18 @@
     {"name": "a subfolder alone finds no file", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "traces"}}]}},
     {"name": "a pattern stands alone", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"pattern": "raw", "name": "a.npy"}}]}},
     {"name": "an alternative has no type of its own", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "a"}, "alternatives": [{"file": {"pattern": "b"}, "dataType": "Table"}]}]}},
-    {"name": "a column number is whole", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "a"}, "columns": [{"name": "x", "from": 0.5}]}]}}
+    {"name": "a column number is whole", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Position", "entityType": "session", "file": {"pattern": "a"}, "columns": [{"name": "x", "from": 0.5}]}]}},
+    {"name": "a subfolder has several parts", "schema": "variables", "valid": true, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "a/..b/c.d", "name": "trace.npy"}}]}},
+    {"name": "a name has a time in it", "schema": "variables", "valid": true, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"name": "12:30:00.npy"}}]}},
+    {"name": "a subfolder does not lead out", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "../other", "name": "trace.npy"}}]}},
+    {"name": "a subfolder does not lead out halfway", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "a/../../other", "name": "trace.npy"}}]}},
+    {"name": "a subfolder is not absolute", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "/data", "name": "trace.npy"}}]}},
+    {"name": "a subfolder is not on a drive", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "D:/data", "name": "trace.npy"}}]}},
+    {"name": "a subfolder has no backslash", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "a\\b", "name": "trace.npy"}}]}},
+    {"name": "a subfolder has no empty part", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"subfolder": "a//b", "name": "trace.npy"}}]}},
+    {"name": "a name holds no folder", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"name": "a/trace.npy"}}]}},
+    {"name": "a name is not the parent folder", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"name": ".."}}]}},
+    {"name": "a wildcard does not lead out", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"match": "../*.npy"}}]}},
+    {"name": "a wildcard has no backslash", "schema": "variables", "valid": false, "document": {"formatVersion": "1", "variables": [{"name": "Trace", "entityType": "session", "file": {"match": "..\\*.npy"}}]}}
   ]
 }
