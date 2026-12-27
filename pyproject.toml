@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "dataset-variable-model"
-version = "0.1.0.dev0"
+dynamic = ["version"]
 description = "The schemas, core types and test cases of the Dataset Variable Model"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -12,6 +12,10 @@ license = { file = "LICENSE" }
 
 [project.optional-dependencies]
 test = ["pytest>=8", "jsonschema>=4.17"]
+
+# Every commit has a version of its own, so that pip replaces the files when a reader pins another commit.
+[tool.hatch.version]
+source = "vcs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/dataset_variable_model"]

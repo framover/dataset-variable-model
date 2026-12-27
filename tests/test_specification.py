@@ -22,6 +22,7 @@ def read(path):
 SCHEMAS = {name: read(f"schema/{name}.schema.json") for name in ("types", "variables")}
 DOCUMENTS = read("conformance/documents.json")["cases"]
 TYPES = read("conformance/types.json")
+PATHS = read("conformance/paths.json")["cases"]
 CORE = read("vocabularies/core.json")
 
 
@@ -85,7 +86,19 @@ def test_type_case_is_well_formed(case):
         assert len({len(column["values"]) for column in columns}) == 1
 
 
-@pytest.mark.parametrize("cases", [DOCUMENTS, TYPES["cases"]], ids=["documents", "types"])
+@pytest.mark.parametrize("case", PATHS, ids=lambda case: case["name"])
+def test_path_case_is_well_formed(case):
+    variable = {"name": "v", "entityType": "session", "file": case["file"]}
+    assert is_valid({"formatVersion": "1", "variables": [variable]}, "variables")
+    assert ("expected" in case) != ("error" in case)
+    assert case.get("error") in (None, "invalid-name")
+    if "expected" in case:
+        *folders, name = case["expected"].split("/")
+        file = {"name": name, **({"subfolder": "/".join(folders)} if folders else {})}
+        assert is_valid({"formatVersion": "1", "variables": [{**variable, "file": file}]}, "variables")
+
+
+@pytest.mark.parametrize("cases", [DOCUMENTS, TYPES["cases"], PATHS], ids=["documents", "types", "paths"])
 def test_case_names_are_unique(cases):
     names = [case["name"] for case in cases]
     assert len(set(names)) == len(names)

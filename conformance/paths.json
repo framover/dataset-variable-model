@@ -1,0 +1,16 @@
+{
+  "formatVersion": "1",
+  "description": "The path, inside the entity's folder, of the file that a variable with a name has, or the code of the error. metadata holds the values of the tokens.",
+  "cases": [
+    {"name": "a name alone", "file": {"name": "trace.npy"}, "metadata": {}, "expected": "trace.npy"},
+    {"name": "a subfolder and a token", "file": {"subfolder": "results/mean", "name": "{session_id}_mean.npy"}, "metadata": {"session_id": "m1-01"}, "expected": "results/mean/m1-01_mean.npy"},
+    {"name": "two dots inside a name are no folder", "file": {"name": "{session_id}.npy"}, "metadata": {"session_id": "m1..01"}, "expected": "m1..01.npy"},
+    {"name": "a colon inside a name is no drive", "file": {"name": "{time}.npy"}, "metadata": {"time": "12:30"}, "expected": "12:30.npy"},
+    {"name": "metadata does not lead to the parent folder", "file": {"name": "{session_id}"}, "metadata": {"session_id": ".."}, "error": "invalid-name"},
+    {"name": "metadata does not lead out", "file": {"name": "{session_id}.npy"}, "metadata": {"session_id": "../../other"}, "error": "invalid-name"},
+    {"name": "metadata adds no folder", "file": {"name": "{session_id}.npy"}, "metadata": {"session_id": "a/b"}, "error": "invalid-name"},
+    {"name": "metadata adds no backslash", "file": {"name": "{session_id}.npy"}, "metadata": {"session_id": "..\\other"}, "error": "invalid-name"},
+    {"name": "metadata does not name a drive", "file": {"name": "{session_id}.npy"}, "metadata": {"session_id": "D:other"}, "error": "invalid-name"},
+    {"name": "metadata does not make an empty name", "file": {"name": "{session_id}"}, "metadata": {"session_id": ""}, "error": "invalid-name"}
+  ]
+}

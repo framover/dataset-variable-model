@@ -73,13 +73,19 @@
           "anyOf": [{"required": ["name"]}, {"required": ["match"]}],
           "additionalProperties": false,
           "properties": {
-            "subfolder": {"type": "string", "description": "Relative folder inside the entity's folder."},
+            "subfolder": {
+              "type": "string",
+              "pattern": "^(?![A-Za-z]:)(?!\\.{1,2}(?:/|$))[^/\\\\]+(?:/(?![A-Za-z]:)(?!\\.{1,2}(?:/|$))[^/\\\\]+)*$",
+              "description": "Folder inside the entity's folder, with / between its parts. It cannot lead out of that folder."
+            },
             "name": {
               "type": "string",
+              "pattern": "^(?![A-Za-z]:)(?!\\.{1,2}(?:/|$))[^/\\\\]+$",
               "description": "File name, with {metadata} tokens. Needed for writing."
             },
             "match": {
               "type": "string",
+              "pattern": "^(?![A-Za-z]:)(?!\\.{1,2}(?:/|$))[^/\\\\]+$",
               "description": "Wildcard expression, with {metadata} tokens, that finds an existing file. Must match one file."
             }
           }
